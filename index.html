@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Pan Money</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pan Money">
+<meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f5f4f0; --card: #ffffff; --ink: #1d1d1f; --mute: #7a7a80; --line: #e6e4de;
+    --accent: #1f6f5c; --accent-ink: #ffffff; --chip: #efeee9;
+    --exp: #c4492f; --inc: #1f8a4c; --sav: #2f67b5; --warn: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121214; --card: #1c1c1f; --ink: #f2f2f4; --mute: #9a9aa2; --line: #2c2c31;
+      --accent: #4fbf9c; --accent-ink: #0d1f19; --chip: #26262b;
+      --exp: #ff8a70; --inc: #5fd38f; --sav: #7fb0ff; --warn: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 14px; -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Segoe UI", sans-serif; line-height: 1.35; }
+  body { font-size: 1rem; }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: calc(.75rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+  [hidden] { display: none !important; }
+  .setup h1 { font-size: 1.3rem; margin: 0 0 .6rem; }
+  .setup label { display: block; font-size: .8rem; color: var(--mute); margin: .6rem 0 .25rem; }
+  .setup input { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 9px; padding: .5rem .6rem; font: inherit; font-size: 16px; }
+  .setup .msg { color: var(--warn); font-size: .85rem; }
+  .setup .hint { color: var(--mute); font-size: .8rem; margin: .5rem 0 .8rem; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+  header h1 { font-size: 1.3rem; margin: 0; }
+  .hdr { display: flex; align-items: center; gap: .35rem; }
+  .fs { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: .2rem .5rem; font-size: .8rem; color: var(--mute); }
+  header a { color: var(--mute); font-size: .8rem; text-decoration: none; margin-left: .25rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; margin-bottom: .7rem; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .4rem .6rem; min-width: 0; }
+  .stat b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat span { font-size: .72rem; color: var(--mute); white-space: nowrap; }
+  .neg { color: var(--warn); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .75rem; margin-bottom: .7rem; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--chip); border-radius: 9px; padding: 3px; margin-bottom: .5rem; }
+  .seg button { border: 0; background: none; padding: .4rem 0; border-radius: 7px; font-size: .9rem; color: var(--mute); }
+  .seg button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .amt { display: flex; align-items: center; gap: .35rem; border-bottom: 2px solid var(--line); padding-bottom: .15rem; }
+  .amt span { font-size: 1.4rem; color: var(--mute); }
+  .amt input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit;
+    font-size: 2rem; font-weight: 600; outline: none; font-variant-numeric: tabular-nums; padding: 0; }
+  .amt.err { border-color: var(--warn); }
+  .row { display: flex; gap: .4rem; align-items: center; margin-top: .5rem; }
+  .note { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 9px; padding: .4rem .6rem; font: inherit; font-size: 16px; }
+  .dchip { border: 1px solid var(--line); background: none; color: var(--mute); border-radius: 999px; padding: .25rem .6rem; font-size: .8rem; }
+  .dchip.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  input[type=date] { border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 999px; padding: .15rem .5rem; font: inherit; font-size: 16px; }
+  .sect { display: block; font-size: .75rem; color: var(--mute); margin: .65rem 0 .3rem; }
+  .tog { border: 0; background: none; padding: .15rem 0; text-align: left; width: 100%; }
+  .tog b { font-weight: 400; margin-left: .2rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .chip { border: 1px solid transparent; background: var(--chip); color: var(--ink); border-radius: 999px;
+    padding: .3rem .65rem; font-size: .9rem; text-align: left; line-height: 1.15; }
+  .chip small { display: block; font-size: .65rem; color: var(--mute); }
+  .chip small.neg { color: var(--warn); }
+  .chip.on { background: var(--accent); color: var(--accent-ink); }
+  .chip.on small { color: inherit; opacity: .85; }
+  .savebar { position: sticky; bottom: calc(.5rem + env(safe-area-inset-bottom)); margin-top: .75rem; z-index: 5; }
+  .save { width: 100%; border: 0; border-radius: 11px; padding: .75rem; font-size: 1rem; font-weight: 600;
+    background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .save:disabled { opacity: .45; }
+  .banner { background: var(--chip); border-radius: 10px; padding: .6rem; font-size: .85rem; margin-bottom: .6rem; }
+  .banner button { margin-top: .4rem; border: 0; border-radius: 8px; padding: .4rem .7rem; background: var(--accent); color: var(--accent-ink); font-size: .85rem; }
+  h2 { font-size: .95rem; margin: .1rem 0 .4rem; }
+  .item { display: flex; align-items: center; gap: .5rem; padding: .45rem 0; border-top: 1px solid var(--line); font-size: .9rem; }
+  .item:first-of-type { border-top: 0; }
+  .item .t { flex: 1; min-width: 0; }
+  .item .t div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .t small { color: var(--mute); font-size: .72rem; }
+  .item .a { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .a.expense { color: var(--exp); } .a.income { color: var(--inc); } .a.save { color: var(--sav); }
+  .del { border: 0; background: none; color: var(--mute); font-size: 1.1rem; padding: 0 .3rem; min-width: 1.6rem; }
+  .empty { color: var(--mute); font-size: .85rem; padding: .3rem 0; }
+  .toast { position: fixed; left: 50%; bottom: calc(4.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(200px);
+    background: #222; color: #fff; padding: .55rem .8rem; border-radius: 10px; font-size: .85rem; display: flex; gap: .7rem; align-items: center;
+    transition: transform .25s; max-width: calc(100% - 32px); z-index: 9; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.err { background: var(--warn); }
+  .toast button { border: 0; background: none; color: #8fe3c6; font-weight: 600; padding: 0; }
+  .loading { opacity: .5; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="wrap setup" id="setup" hidden>
+  <h1>ตั้งค่า Pan Money</h1>
+  <div class="card">
+    <div style="font-size:.9rem">ใส่ 2 อย่างนี้ครั้งเดียวในแต่ละเครื่อง</div>
+    <div class="msg" id="setupMsg"></div>
+    <label for="setupUrl">Web app URL (ลงท้ายด้วย /exec)</label>
+    <input id="setupUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="setupKey">รหัสลับ</label>
+    <input id="setupKey" placeholder="รหัสจาก setupKey" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="hint">หรือวาง "ลิงก์ตั้งค่า" ทั้งบรรทัดลงในช่องบนก็ได้</div>
+    <button class="save" id="setupGo">เริ่มใช้งาน</button>
+  </div>
+</div>
+<div class="wrap" id="app" hidden>
+  <header>
+    <h1 id="title">กำลังโหลด…</h1>
+    <div class="hdr">
+      <button class="fs" id="fsDown" aria-label="ลดขนาดตัวอักษร">A−</button>
+      <button class="fs" id="fsUp" aria-label="เพิ่มขนาดตัวอักษร">A+</button>
+      <a id="open" target="_blank" rel="noopener">ชีต ↗</a>
+    </div>
+  </header>
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <div id="banner"></div>
+    <div class="seg" id="seg">
+      <button data-k="expense" class="on">รายจ่าย</button>
+      <button data-k="income">รายรับ</button>
+      <button data-k="save">ออม</button>
+    </div>
+    <div class="amt" id="amtBox"><span>฿</span>
+      <input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" enterkeyhint="done">
+    </div>
+    <div class="row">
+      <input class="note" id="note" placeholder="โน้ต (ไม่ใส่ก็ได้)" list="notes" autocomplete="off" enterkeyhint="done">
+      <datalist id="notes"></datalist>
+    </div>
+    <div class="row">
+      <button class="dchip on" data-off="0">วันนี้</button>
+      <button class="dchip" data-off="-1">เมื่อวาน</button>
+      <input type="date" id="date">
+    </div>
+    <div id="types"></div>
+    <div class="savebar"><button class="save" id="save" disabled>บันทึก</button></div>
+  </div>
+
+  <div class="card">
+    <h2>รายการล่าสุด <small id="sheetName" style="color:var(--mute);font-weight:400"></small></h2>
+    <div id="recent"><div class="empty">…</div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_MF = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const SECT = { DE: 'ประจำวัน', SD: 'รายเดือน / หนี้', IV: 'ลงทุน' };
+let S = null, kind = 'expense', sel = null, busy = false, toastTimer = null;
+let dateISO = isoOff(0);
+
+/* ค่าที่ผู้ใช้ตั้งเอง: ขนาดตัวอักษร และกลุ่มหมวดที่เปิดไว้ (จำไว้ในเครื่องนี้) */
+const PREF_KEY = 'pm_prefs';
+const prefs = { fs: 14, open: {} };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (e) {}
+const openSect = prefs.open;
+function savePref() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+function applyFs() { document.documentElement.style.fontSize = prefs.fs + 'px'; }
+applyFs();
+
+function isoOff(off) {
+  const d = new Date(); d.setDate(d.getDate() + off);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const fmtD = iso => iso ? Number(iso.slice(8)) + ' ' + TH_M[Number(iso.slice(5, 7)) - 1] : '';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* เชื่อมกับ Apps Script API (ลิงก์และรหัสเก็บไว้ในเครื่องนี้เท่านั้น) */
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+async function call(fn, ...args) {
+  const url = lsGet('pm_url'), key = lsGet('pm_key');
+  if (!url || !key) throw new Error('ยังไม่ได้ตั้งค่า');
+  let j;
+  try {
+    // text/plain = ไม่ต้องมีคำขอ preflight (Apps Script ไม่รองรับ)
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                 body: JSON.stringify({ key, fn, args }) });
+    j = await r.json();
+  } catch (e) { throw new Error(navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต' : 'ติดต่อ Apps Script ไม่ได้'); }
+  if (!j.ok) {
+    if (/รหัสลับ/.test(j.error)) showSetup('รหัสใช้ไม่ได้แล้ว กรุณาใส่ลิงก์ตั้งค่าใหม่');
+    throw new Error(j.error);
+  }
+  return j.result;
+}
+function parseAmt(s) {
+  s = String(s).replace(/[,฿\s]/g, '');
+  if (!s || !/^[\d.+]+$/.test(s)) return NaN;
+  return s.split('+').filter(Boolean).reduce((a, b) => a + Number(b), 0);
+}
+
+function toast(msg, opts = {}) {
+  const t = $('#toast');
+  t.className = 'toast show' + (opts.err ? ' err' : '');
+  t.innerHTML = '<span>' + esc(msg) + '</span>' + (opts.undo ? '<button id="undo">เลิกทำ</button>' : '');
+  if (opts.undo) $('#undo').onclick = () => { t.className = 'toast'; remove(opts.undo, true); };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = 'toast', opts.undo ? 6000 : 3500);
+}
+
+/* เก็บข้อมูลล่าสุดไว้ในเครื่อง เปิดแอปแล้วเห็นทันที ระหว่างรอข้อมูลจริง */
+const CACHE_KEY = 'pm_state';
+function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ month: dateISO.slice(0, 7), S })); } catch (e) {} }
+function readCache() {
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); return c && c.month === dateISO.slice(0, 7) ? c.S : null; }
+  catch (e) { return null; }
+}
+
+let pending = 0, refreshTimer = null;
+async function load(quiet) {
+  if (!quiet) {
+    // แสดงข้อมูลที่มีอยู่ทันที ไม่ล็อกหน้าจอ แล้วค่อยดึงยอดจริงจากชีตเบื้องหลัง
+    const c = readCache();
+    if (c) { S = c; render(); saveCache(); }
+  }
+  try { const s = await call('getState', dateISO); if (!pending) { S = s; render(); saveCache(); } }
+  catch (e) { if (!S) { toast(e.message || String(e), { err: true }); $('#title').textContent = 'โหลดไม่สำเร็จ'; } }
+  setBusy(false);
+}
+/* ดึงยอดจริงจากชีตหลังบันทึกเสร็จ (รอให้บันทึกที่ค้างอยู่เสร็จก่อน) */
+function scheduleRefresh() { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => { if (!pending) load(true); }, 2500); }
+function setBusy(b) { busy = b; $('#app').classList.toggle('loading', b); validate(); }
+
+function render() {
+  $('#title').textContent = TH_MF[S.month - 1];
+  $('#open').href = S.url;
+  $('#sheetName').textContent = '· ชีต ' + S.sheet;
+  const st = S.stats, isToday = dateISO === isoOff(0);
+  let html = '<div class="stat"><span>' + (isToday ? 'ใช้วันนี้' : 'ใช้ ' + fmtD(dateISO)) + '</span><b>฿' + fmt(st.day) + '</b></div>' +
+             '<div class="stat"><span>ใช้เดือนนี้</span><b>฿' + fmt(st.month) + '</b></div>';
+  if (st.dailyBudget > 0) {
+    html += '<div class="stat"><span>งบประจำวันเหลือ</span><b class="' + (st.dailyLeft < 0 ? 'neg' : '') + '">฿' + fmt(st.dailyLeft) + '</b></div>';
+  } else {
+    html += '<div class="stat"><span>รายรับเดือนนี้</span><b>฿' + fmt(st.income) + '</b></div>';
+  }
+  $('#stats').innerHTML = html;
+
+  const noTypes = !S.types.expense.length && !S.types.income.length && !S.types.save.length;
+  $('#banner').innerHTML = noTypes
+    ? '<div class="banner">ชีต ' + S.sheet + ' ยังไม่ได้ตั้งประเภทรายการ' +
+      (S.prevSheet ? '<br><button id="copyPrev">คัดลอกประเภทและงบจาก ' + S.prevSheet + '</button>' : '') + '</div>'
+    : '';
+  if ($('#copyPrev')) $('#copyPrev').onclick = copyPrev;
+
+  renderTypes();
+  $('#notes').innerHTML = S.notes.map(n => '<option value="' + esc(n) + '">').join('');
+
+  const rec = S.recent;
+  $('#recent').innerHTML = rec.length ? rec.map((e, i) =>
+    '<div class="item"><div class="t"><div>' + esc(e.label) + (e.note ? ' <small>· ' + esc(e.note) + '</small>' : '') + '</div>' +
+    '<small>' + fmtD(e.date) + (e.pending ? ' · กำลังบันทึก…' : '') + '</small></div>' +
+    '<div class="a ' + e.kind + '">' + (e.kind === 'expense' ? '−' : '+') + fmt(e.amt) + '</div>' +
+    (e.pending ? '<span class="del"></span>' : '<button class="del" data-i="' + i + '" aria-label="ลบ">×</button>') + '</div>').join('')
+    : '<div class="empty">ยังไม่มีรายการในเดือนนี้</div>';
+  document.querySelectorAll('.del').forEach(b => b.onclick = () => {
+    const e = S.recent[+b.dataset.i];
+    if (confirm('ลบ ' + e.label + ' ฿' + fmt(e.amt) + ' (' + fmtD(e.date) + ') ?'))
+      remove({ month: S.month, row: e.row, k: e.k, type: e.type, amt: e.amt });
+  });
+}
+
+function renderTypes() {
+  const list = S.types[kind];
+  if (!list.some(t => t.v === sel)) sel = null;
+  const groups = {};
+  list.forEach(t => (groups[t.code] = groups[t.code] || []).push(t));
+  let html = '';
+  Object.keys(groups).forEach(code => {
+    const items = groups[code].slice().sort((a, b) => b.freq - a.freq);
+    if (kind === 'expense') {
+      // ประจำวันเปิดตลอด กลุ่มอื่นพับไว้ (แตะหัวข้อเพื่อเปิด/ปิด)
+      const fold = code !== 'DE';
+      const open = !fold || openSect[code] || items.some(t => t.v === sel);
+      html += fold
+        ? '<button class="sect tog" data-code="' + code + '">' + SECT[code] + ' · ' + items.length + '<b>' + (open ? '▾' : '▸') + '</b></button>'
+        : '<div class="sect">' + SECT[code] + '</div>';
+      if (!open) return;
+    }
+    html += '<div class="chips">' + items.map(t => {
+      let sub = '';
+      if ((code === 'DE' || code === 'SD') && t.budget > 0)
+        sub = t.left < 0 ? '<small class="neg">เกิน ' + fmt(-t.left) + '</small>' : '<small>เหลือ ' + fmt(t.left) + '</small>';
+      return '<button class="chip' + (t.v === sel ? ' on' : '') + '" data-v="' + esc(t.v) + '">' + esc(t.label) + sub + '</button>';
+    }).join('') + '</div>';
+  });
+  $('#types').innerHTML = html || '<div class="empty">ยังไม่มีประเภทในหมวดนี้ (ตั้งได้ในชีต ' + S.sheet + ')</div>';
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    sel = c.dataset.v; renderTypes(); validate();
+    if (!$('#amt').value) $('#amt').focus();
+  });
+  document.querySelectorAll('.tog').forEach(b => b.onclick = () => {
+    openSect[b.dataset.code] = !openSect[b.dataset.code]; savePref(); renderTypes();
+  });
+  validate();
+}
+
+function validate() {
+  const ok = parseAmt($('#amt').value) > 0 && sel && !busy;
+  $('#save').disabled = !ok;
+  return ok;
+}
+
+async function save() {
+  if (!validate()) {
+    if (!(parseAmt($('#amt').value) > 0)) { $('#amtBox').classList.add('err'); $('#amt').focus(); }
+    else if (!sel) toast('เลือกประเภทก่อน');
+    return;
+  }
+  const amt = parseAmt($('#amt').value), type = sel, k = kind, d = dateISO, note = $('#note').value.trim();
+  const t = S.types[k].find(x => x.v === type) || {}, label = t.label;
+
+  // 1) อัปเดตหน้าจอทันที ไม่ต้องรอเซิร์ฟเวอร์
+  const local = { k: k === 'expense' ? 'ex' : 'in', kind: k, date: d, type, label, amt, note, pending: true };
+  S.recent.unshift(local);
+  if (k === 'expense') {
+    S.stats.month += amt;
+    if (d === dateISO) S.stats.day += amt;
+    if (t.code === 'DE') S.stats.dailyLeft -= amt;
+    if (t.budget > 0) t.left -= amt;
+  } else if (k === 'income') S.stats.income += amt;
+  if (note && S.notes.indexOf(note) < 0) S.notes.push(note);
+  sel = null; $('#amt').value = ''; $('#note').value = '';
+  render();
+  toast('บันทึกแล้ว · ' + label + ' ฿' + fmt(amt));
+
+  // 2) ส่งไปเขียนในชีตเบื้องหลัง
+  pending++;
+  try {
+    const r = await call('addEntry', { kind: k, type, amount: amt, note, date: d });
+    Object.assign(local, r.entry, { pending: false });
+    render(); saveCache();
+    toast('บันทึกแล้ว · ' + label + ' ฿' + fmt(amt), { undo: r.entry });
+  } catch (e) {
+    S.recent = S.recent.filter(x => x !== local);
+    render();
+    toast('บันทึกไม่สำเร็จ (' + label + ' ฿' + fmt(amt) + ') · ' + (e.message || e), { err: true });
+  } finally {
+    pending--;
+    scheduleRefresh();
+  }
+}
+
+function applyStats(e, sign) {
+  const t = (S.types[e.kind] || []).find(x => x.v === e.type) || {};
+  if (e.kind === 'expense') {
+    S.stats.month += sign * e.amt;
+    if (e.date === dateISO) S.stats.day += sign * e.amt;
+    if (t.code === 'DE') S.stats.dailyLeft -= sign * e.amt;
+    if (t.budget > 0) t.left -= sign * e.amt;
+  } else if (e.kind === 'income') S.stats.income += sign * e.amt;
+}
+
+async function remove(x, isUndo) {
+  // 1) เอาออกจากหน้าจอทันที
+  const idx = S.recent.findIndex(e => e.row === x.row && e.k === x.k);
+  const e = idx >= 0 ? S.recent[idx] : null;
+  if (e) { S.recent.splice(idx, 1); applyStats(e, -1); }
+  render();
+  toast(isUndo ? 'เลิกทำแล้ว' : 'ลบแล้ว');
+
+  // 2) ลบในชีตเบื้องหลัง
+  pending++;
+  try { await call('removeEntry', x, dateISO); saveCache(); }
+  catch (err) {
+    if (e) { S.recent.splice(idx, 0, e); applyStats(e, 1); render(); }
+    toast('ลบไม่สำเร็จ · ' + (err.message || err), { err: true });
+  } finally {
+    pending--;
+    scheduleRefresh();
+  }
+}
+
+async function copyPrev() {
+  if (!confirm('คัดลอกประเภทและงบจาก ' + S.prevSheet + ' มาใส่ ' + S.sheet + ' ?')) return;
+  setBusy(true);
+  try { S = await call('copyTypesFromPrev', dateISO); render(); saveCache(); toast('คัดลอกแล้ว'); }
+  catch (e) { toast(e.message || String(e), { err: true }); }
+  setBusy(false);
+}
+
+function setDate(iso) {
+  const prevMonth = dateISO.slice(0, 7);
+  dateISO = iso; $('#date').value = iso;
+  document.querySelectorAll('.dchip').forEach(b => b.classList.toggle('on', isoOff(+b.dataset.off) === iso));
+  if (iso.slice(0, 7) !== prevMonth) load(); else if (S) call('getState', iso).then(s => { S = s; render(); }).catch(() => {});
+}
+
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => {
+  kind = b.dataset.k;
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
+  if (S) renderTypes();
+});
+document.querySelectorAll('.dchip').forEach(b => b.onclick = () => setDate(isoOff(+b.dataset.off)));
+$('#date').onchange = e => e.target.value && setDate(e.target.value);
+$('#amt').oninput = () => { $('#amtBox').classList.remove('err'); validate(); };
+['#amt', '#note'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } }));
+$('#save').onclick = save;
+$('#fsDown').onclick = () => { prefs.fs = Math.max(11, prefs.fs - 1); applyFs(); savePref(); };
+$('#fsUp').onclick = () => { prefs.fs = Math.min(20, prefs.fs + 1); applyFs(); savePref(); };
+$('#date').value = dateISO;
+
+/* ---- ตั้งค่าครั้งแรกในแต่ละเครื่อง ---- */
+function readSetup(text) {
+  const m = /[#&?]u=([^&\s]+)/.exec(text), k = /[#&?]k=([A-Za-z0-9]+)/.exec(text);
+  if (!m || !k) return false;
+  const u = decodeURIComponent(m[1]);
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec\/?$/.test(u)) return false;
+  lsSet('pm_url', u); lsSet('pm_key', k[1]); return true;
+}
+function showSetup(msg) {
+  $('#app').hidden = true; $('#setup').hidden = false;
+  $('#setupMsg').textContent = msg || '';
+  $('#setupUrl').value = lsGet('pm_url') || '';
+  $('#setupKey').value = '';
+}
+$('#setupGo').onclick = () => {
+  const u = $('#setupUrl').value.trim(), k = $('#setupKey').value.trim();
+  if (readSetup(u)) return start();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec\/?$/.test(u))
+    return showSetup('Web app URL ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec (ไม่ใช่ /dev)');
+  if (!/^[A-Za-z0-9]{20,}$/.test(k)) return showSetup('รหัสลับไม่ถูกต้อง');
+  lsSet('pm_url', u); lsSet('pm_key', k); start();
+};
+function start() {
+  if (!lsGet('pm_url') || !lsGet('pm_key')) return showSetup();
+  $('#setup').hidden = true; $('#app').hidden = false;
+  load();
+  if (window.matchMedia('(pointer: fine)').matches) $('#amt').focus();
+}
+if (location.hash && readSetup(location.hash)) history.replaceState(null, '', location.pathname);
+start();
+window.addEventListener('hashchange', () => {
+  if (readSetup(location.hash)) { history.replaceState(null, '', location.pathname); start(); }
+});
+
+/* กลับมาเปิดแอป: ถ้าข้ามวันแล้วให้เลื่อนเป็นวันนี้ และดึงยอดล่าสุดจากชีต */
+let todayAtOpen = isoOff(0);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || $('#app').hidden) return;
+  const now = isoOff(0);
+  if (now !== todayAtOpen) { const wasToday = dateISO === todayAtOpen; todayAtOpen = now; if (wasToday) return setDate(now); }
+  if (!pending) load(true);
+});
+
+/* service worker: เก็บหน้าแอปไว้ในเครื่อง มีเวอร์ชันใหม่เมื่อไหร่ โหลดหน้าใหม่ให้เองหนึ่งครั้ง */
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // ไม่รีโหลดถ้ากำลังพิมพ์อยู่หรือมีรายการกำลังบันทึก
+    if (hadSW && !reloaded && !pending && !$('#amt').value && !$('#note').value) { reloaded = true; location.reload(); }
+  });
+}
+</script>
+</body>
+</html>
