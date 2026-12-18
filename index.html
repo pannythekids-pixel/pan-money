@@ -10,6 +10,11 @@
 <meta name="apple-mobile-web-app-title" content="Pan Money">
 <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+<script>
+  /* ใส่ธีมที่เลือกไว้ก่อนหน้าเว็บแสดง จะได้ไม่กะพริบ */
+  try { var t = (JSON.parse(localStorage.getItem('pm_prefs')) || {}).theme;
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -19,8 +24,14 @@
     --accent: #1f6f5c; --accent-ink: #ffffff; --chip: #efeee9;
     --exp: #c4492f; --inc: #1f8a4c; --sav: #2f67b5; --warn: #b3261e;
   }
+  /* ธีม: ตามเครื่อง (ค่าเริ่มต้น) หรือเลือกเองด้วยปุ่ม ☀️/🌙 */
+  :root[data-theme="dark"] { color-scheme: dark;
+      --bg: #121214; --card: #1c1c1f; --ink: #f2f2f4; --mute: #9a9aa2; --line: #2c2c31;
+      --accent: #4fbf9c; --accent-ink: #0d1f19; --chip: #26262b;
+      --exp: #ff8a70; --inc: #5fd38f; --sav: #7fb0ff; --warn: #ff8a80;
+  }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) { color-scheme: dark;
       --bg: #121214; --card: #1c1c1f; --ink: #f2f2f4; --mute: #9a9aa2; --line: #2c2c31;
       --accent: #4fbf9c; --accent-ink: #0d1f19; --chip: #26262b;
       --exp: #ff8a70; --inc: #5fd38f; --sav: #7fb0ff; --warn: #ff8a80;
@@ -119,6 +130,7 @@
     <div class="hdr">
       <button class="fs" id="fsDown" aria-label="ลดขนาดตัวอักษร">A−</button>
       <button class="fs" id="fsUp" aria-label="เพิ่มขนาดตัวอักษร">A+</button>
+      <button class="fs" id="theme" aria-label="สลับธีมสว่าง/มืด"></button>
       <a id="open" target="_blank" rel="noopener">ชีต ↗</a>
     </div>
   </header>
@@ -170,6 +182,18 @@ const openSect = prefs.open;
 function savePref() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
 function applyFs() { document.documentElement.style.fontSize = prefs.fs + 'px'; }
 applyFs();
+const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => prefs.theme ? prefs.theme === 'dark' : darkMQ.matches;
+function applyTheme() {
+  const el = document.documentElement;
+  if (prefs.theme) el.dataset.theme = prefs.theme; else delete el.dataset.theme;
+  const dark = isDark();
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => {
+    m.removeAttribute('media'); m.content = dark ? '#121214' : '#f5f4f0';
+  });
+  const b = document.getElementById('theme');
+  if (b) b.textContent = dark ? '☀️' : '🌙';
+}
 
 function isoOff(off) {
   const d = new Date(); d.setDate(d.getDate() + off);
@@ -411,6 +435,9 @@ $('#amt').oninput = () => { $('#amtBox').classList.remove('err'); validate(); };
 $('#save').onclick = save;
 $('#fsDown').onclick = () => { prefs.fs = Math.max(11, prefs.fs - 1); applyFs(); savePref(); };
 $('#fsUp').onclick = () => { prefs.fs = Math.min(20, prefs.fs + 1); applyFs(); savePref(); };
+$('#theme').onclick = () => { prefs.theme = isDark() ? 'light' : 'dark'; applyTheme(); savePref(); };
+darkMQ.addEventListener('change', applyTheme);
+applyTheme();
 $('#date').value = dateISO;
 
 /* ---- ตั้งค่าครั้งแรกในแต่ละเครื่อง ---- */
