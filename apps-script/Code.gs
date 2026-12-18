@@ -84,6 +84,9 @@ function prevFreq_(m) {
   return freq;
 }
 
+var WK_ROWS_ = 6;
+var EXP_CODES_ = ['DE', 'WK', 'SD', 'IV'];
+
 /** หาตำแหน่งตารางต่าง ๆ จากหัวตาราง (ไม่ fix แถว เผื่อแต่ละเดือนไม่เท่ากัน) */
 function layout_(v) {
   var trk = -1, r, c;
@@ -118,6 +121,13 @@ function layout_(v) {
   var blocks = [], codes = ['DE', 'SD', 'IV', 'SV'], k = 0;
   for (c = 0; c < v[cat].length && k < 4; c++) {
     if (starts_(v[cat][c], '🖊Type')) blocks.push(block_(v, codes[k++], cat, c, stop));
+  }
+  // ตารางรายสัปดาห์ (ใต้ตารางประจำวัน หัวตารางเขียนว่า "🖊 Type" มีเว้นวรรค) มี 6 แถว
+  for (r = stop + 1; r < trk; r++) {
+    if (/^🖊\s+Type/.test(str_(v[r][3]).trim())) {
+      blocks.splice(1, 0, block_(v, 'WK', r, 3, Math.min(r + 2 + WK_ROWS_, trk)));
+      break;
+    }
   }
   if (inc) blocks.push(block_(v, 'IN', inc.r, inc.c, incStop));
   return { trk: trk, inc: blk(0), exp: blk(1), blocks: blocks };
@@ -201,7 +211,7 @@ function state_(iso) {
     month: m, sheet: 'M' + m,
     prevSheet: m > 1 && ss_().getSheetByName('M' + (m - 1)) ? 'M' + (m - 1) : null,
     url: ss_().getUrl() + '#gid=' + R.sh.getSheetId(),
-    types: { expense: types(['DE', 'SD', 'IV']), income: types(['IN']), save: types(['SV']) },
+    types: { expense: types(EXP_CODES_), income: types(['IN']), save: types(['SV']) },
     stats: {
       day: sum(function (e) { return e.kind === 'expense' && e.date === iso; }),
       month: sum(function (e) { return e.kind === 'expense'; }),
@@ -222,7 +232,7 @@ function addEntry_(e) {
   return withLock_(function () {
     var m = monthOf_(e.date), R = read_(m), L = R.L;
     checkYear_(R.v, e.date);
-    var codes = e.kind === 'expense' ? ['DE', 'SD', 'IV'] : e.kind === 'save' ? ['SV'] : ['IN'];
+    var codes = e.kind === 'expense' ? EXP_CODES_ : e.kind === 'save' ? ['SV'] : ['IN'];
     var ok = L.blocks.some(function (b) {
       return codes.indexOf(b.code) >= 0 && b.types.some(function (t) { return t.v === e.type; });
     });

@@ -170,7 +170,7 @@
 const $ = s => document.querySelector(s);
 const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const TH_MF = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-const SECT = { DE: 'ประจำวัน', SD: 'รายเดือน / หนี้', IV: 'ลงทุน' };
+const SECT = { DE: 'ประจำวัน', WK: 'รายสัปดาห์', SD: 'รายเดือน / หนี้', IV: 'ลงทุน' };
 let S = null, kind = 'expense', sel = null, busy = false, toastTimer = null;
 let dateISO = isoOff(0);
 
@@ -306,8 +306,8 @@ function renderTypes() {
   Object.keys(groups).forEach(code => {
     const items = groups[code].slice().sort((a, b) => b.freq - a.freq);
     if (kind === 'expense') {
-      // ประจำวันเปิดตลอด กลุ่มอื่นพับไว้ (แตะหัวข้อเพื่อเปิด/ปิด)
-      const fold = code !== 'DE';
+      // ประจำวันกับรายสัปดาห์เปิดตลอด กลุ่มอื่นพับไว้ (แตะหัวข้อเพื่อเปิด/ปิด)
+      const fold = code !== 'DE' && code !== 'WK';
       const open = !fold || openSect[code] || items.some(t => t.v === sel);
       html += fold
         ? '<button class="sect tog" data-code="' + code + '">' + SECT[code] + ' · ' + items.length + '<b>' + (open ? '▾' : '▸') + '</b></button>'
@@ -316,7 +316,7 @@ function renderTypes() {
     }
     html += '<div class="chips">' + items.map(t => {
       let sub = '';
-      if ((code === 'DE' || code === 'SD') && t.budget > 0)
+      if ((code === 'DE' || code === 'WK' || code === 'SD') && t.budget > 0)
         sub = t.left < 0 ? '<small class="neg">เกิน ' + fmt(-t.left) + '</small>' : '<small>เหลือ ' + fmt(t.left) + '</small>';
       return '<button class="chip' + (t.v === sel ? ' on' : '') + '" data-v="' + esc(t.v) + '">' + esc(t.label) + sub + '</button>';
     }).join('') + '</div>';
