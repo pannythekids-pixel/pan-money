@@ -1,5 +1,5 @@
 // เก็บหน้าแอปไว้ในเครื่อง เปิดได้ทันที แล้วอัปเดตเวอร์ชันใหม่เบื้องหลัง
-const CACHE = 'pan-money-v4';
+const CACHE = 'pan-money-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // cache:'reload' = ข้าม HTTP cache ของเบราว์เซอร์ (GitHub Pages เก็บไว้ 10 นาที) ให้ได้ไฟล์ใหม่จริง
 self.addEventListener('install', e => {
